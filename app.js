@@ -8,9 +8,8 @@
   const faqList = document.getElementById("faqList");
   const resultCount = document.getElementById("resultCount");
 
-  // Synonym dictionary for smarter Ask a Query matching
   const SYNONYMS = {
-    backlog: ["supplementary", "reappearance", "failed", "piecemeal", "arrear"],
+    backlog: ["supplementary", "reappearance", "failed", "piecemeal"],
     backlogs: ["supplementary", "reappearance", "failed", "piecemeal"],
     arrear: ["supplementary", "reappearance", "failed", "piecemeal"],
     arrears: ["supplementary", "reappearance", "failed", "piecemeal"],
@@ -20,11 +19,11 @@
     marks: ["mark", "cia", "ese", "split", "ratio", "pattern", "grace"],
     internal: ["cia", "series", "continuous", "assessment"],
     external: ["ese", "end", "semester", "examination"],
-    series: ["internal", "test", "exam", "pattern", "annexure"],
+    series: ["internal", "exam", "pattern", "annexure"],
     question: ["pattern", "part", "module", "marks", "annexure"],
     paper: ["pattern", "part", "module", "marks", "annexure"],
     lab: ["practical", "experiment", "workshop", "viva", "record"],
-    practical: ["lab", "experiment", "workshop", "viva", "record", "table 3.1"],
+    practical: ["lab", "experiment", "workshop", "viva", "record"],
     viva: ["practical", "experiment", "record", "evaluation"],
     leave: ["attendance", "duty", "menstrual", "condonation", "medical"],
     medical: ["condonation", "attendance", "surgeon", "certificate"],
@@ -34,6 +33,7 @@
     dropout: ["rollout", "readmission"],
     discontinue: ["rollout", "readmission", "repeat"],
     change: ["transfer", "institution", "elective", "programme"],
+    branch: ["programme", "change", "transfer"],
     college: ["institution", "transfer", "polytechnic"],
     mooc: ["swayam", "working", "professional", "internship"],
     swayam: ["mooc", "working", "professional", "internship"],
@@ -54,7 +54,9 @@
     dac: ["department", "advisory", "committee"],
     digital: ["101", "skill", "enhancement", "online"],
     summer: ["internship", "4-week", "3", "credit"],
-    sixth: ["s6", "internship", "pathway", "17", "24"]
+    sixth: ["s6", "internship", "pathway", "17", "24"],
+    prn: ["permanent", "register", "number"],
+    revaluation: ["scrutiny", "review", "manual"]
   };
 
   const categories = ["All", ...new Set(faqs.map((f) => f.category))];
@@ -225,34 +227,33 @@
     out.innerHTML = `<strong>Equivalent Percentage:</strong> ${pct}% (CGPA × 9.5)<br><strong>Classification:</strong> ${label}`;
   });
 
-  // Ask a Query Smart Assistant with Synonym Expansion & Scoring
+  // Ask a Query Smart Assistant with Exact Phrase Boost & Synonym Matching
   const queryInput = document.getElementById("queryInput");
   const queryOutput = document.getElementById("queryOutput");
 
   function runQuery(text) {
-    const cleaned = text.toLowerCase().replace(/[^a-z0-9\s]/g, " ");
+    const rawPhrase = text.toLowerCase().trim();
+    const cleaned = rawPhrase.replace(/[^a-z0-9\s]/g, " ");
     const stop = new Set([
       "what", "is", "the", "are", "for", "can", "when", "how", "and", "with",
       "does", "from", "that", "this", "will", "about", "many", "much", "get",
       "give", "tell", "who", "where", "why", "explain", "need", "should", "must"
     ]);
-    // Keep short important acronyms (cia, ese, let, wp, pwd, ncc, nss, pac, dac, pbl, s3, s4, s5, s6)
     const allowShort = new Set(["s1", "s2", "s3", "s4", "s5", "s6", "wp", "ss"]);
     const baseTokens = cleaned
       .split(/\s+/)
       .filter((t) => (t.length >= 3 || allowShort.has(t)) && !stop.has(t));
 
     if (baseTokens.length === 0) {
-      queryOutput.innerHTML = `<div class="muted">Please type a specific keyword or question (e.g., attendance, grace marks, backlog, practical exam pattern).</div>`;
+      queryOutput.innerHTML = `<div class="muted">Please type a specific keyword or question (e.g., Digital 101 registration, attendance, grace marks, backlog, practical exam pattern).</div>`;
       return;
     }
 
-    // Expand tokens with synonyms
     const expanded = [];
     baseTokens.forEach((tok) => {
-      expanded.push({ word: tok, weight: 1.0 });
+      expanded.push({ word: tok, weight: 1.0, exact: true });
       if (SYNONYMS[tok]) {
-        SYNONYMS[tok].forEach((syn) => expanded.push({ word: syn, weight: 0.7 }));
+        SYNONYMS[tok].forEach((syn) => expanded.push({ word: syn, weight: 0.6, exact: false }));
       }
     });
 
@@ -264,13 +265,25 @@
         const hay = `${qText} ${aText} ${cText}`;
         let score = 0;
 
-        expanded.forEach(({ word, weight }) => {
+        // Strong boost for exact phrase match in question or answer
+        if (rawPhrase.length >= 5) {
+          if (qText.includes(rawPhrase)) score += 12;
+          else if (aText.includes(rawPhrase)) score += 6;
+        }
+
+        // Token & synonym scoring
+        expanded.forEach(({ word, weight, exact }) => {
           if (hay.includes(word)) {
-            if (qText.includes(word)) score += 3 * weight;
-            else if (cText.includes(word)) score += 2 * weight;
+            if (qText.includes(word)) score += (exact ? 4 : 2.5) * weight;
+            else if (cText.includes(word)) score += 2.5 * weight;
             else score += 1 * weight;
           }
         });
+
+        // Coverage bonus: reward entries matching ALL base query words
+        const matchedAll = baseTokens.every((tok) => hay.includes(tok));
+        if (matchedAll && baseTokens.length > 1) score += 5;
+
         return { item, score };
       })
       .filter((x) => x.score > 0)
