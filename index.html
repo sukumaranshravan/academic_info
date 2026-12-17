@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SBTE Kerala – Diploma Curriculum 2026 | Rules & Regulations FAQ Hub</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <span class="badge">SBTE Kerala &bull; Revision 2026</span>
+        <h1>Diploma Curriculum 2026 Rules &amp; Regulations</h1>
+        <p class="subtitle">FAQ &amp; Interactive Query Hub &mdash; Prepared from SITTTR Kalamassery Official Document</p>
+      </div>
+      <nav class="header-nav">
+        <a href="#faqs" class="nav-link active">FAQs</a>
+        <a href="#calculators" class="nav-link">Calculators</a>
+        <a href="#query" class="nav-link">Ask a Query</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Search & Filter Bar -->
+    <section id="faqs" class="card search-section">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search rules, clauses, attendance, grace marks, CGPA, Digital 101..." aria-label="Search FAQs" />
+        <button id="clearSearch" class="btn-secondary" title="Clear search">Clear</button>
+      </div>
+      <div id="categoryPills" class="pills"></div>
+      <div id="resultCount" class="result-count"></div>
+    </section>
+
+    <!-- FAQ Accordion -->
+    <section class="faq-section">
+      <div id="faqList" class="faq-list"></div>
+    </section>
+
+    <!-- Interactive Calculators -->
+    <section id="calculators" class="section-block">
+      <h2 class="section-title">Interactive Rule Calculators</h2>
+      <div class="calc-grid">
+        <!-- Attendance & Condonation Checker -->
+        <div class="card calc-card">
+          <h3>Attendance &amp; Condonation Checker</h3>
+          <p class="muted">Based on Clause 7 &amp; Annexure II (Table 2.1)</p>
+          <div class="form-group">
+            <label for="attPct">Base Attendance (%)</label>
+            <input type="number" id="attPct" min="0" max="100" step="0.1" placeholder="e.g. 72.5" />
+          </div>
+          <div class="checkbox-group">
+            <label><input type="checkbox" id="chkMenstrual" /> Menstrual Leave Relaxation (+2%)</label>
+            <label><input type="checkbox" id="chkPwd" /> Differently Abled / PWD (+5%)</label>
+          </div>
+          <button id="btnCalcAtt" class="btn-primary">Check Eligibility</button>
+          <div id="attResult" class="calc-result"></div>
+        </div>
+
+        <!-- Self-Study Hours & Credits Calculator -->
+        <div class="card calc-card">
+          <h3>Self-Study Hours &amp; Credits Calculator</h3>
+          <p class="muted">Based on Clause 3.2 &amp; Clause 4.6 (L-T-P-R)</p>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="hrsL">Lecture (L)</label>
+              <input type="number" id="hrsL" min="0" value="3" />
+            </div>
+            <div class="form-group">
+              <label for="hrsT">Tutorial (T)</label>
+              <input type="number" id="hrsT" min="0" value="1" />
+            </div>
+            <div class="form-group">
+              <label for="hrsP">Practical (P)</label>
+              <input type="number" id="hrsP" min="0" value="2" />
+            </div>
+            <div class="form-group">
+              <label for="hrsR">Project (R)</label>
+              <input type="number" id="hrsR" min="0" value="0" />
+            </div>
+          </div>
+          <button id="btnCalcSS" class="btn-primary">Calculate</button>
+          <div id="ssResult" class="calc-result"></div>
+        </div>
+
+        <!-- CGPA to Percentage & Classification Checker -->
+        <div class="card calc-card">
+          <h3>CGPA &amp; Diploma Classification</h3>
+          <p class="muted">Based on Clause 16.2 &amp; Clause 23.2</p>
+          <div class="form-group">
+            <label for="cgpaInput">CGPA (0.00 &ndash; 10.00)</label>
+            <input type="number" id="cgpaInput" min="0" max="10" step="0.01" placeholder="e.g. 8.25" />
+          </div>
+          <div class="form-group">
+            <label for="schemeSelect">Admission Scheme</label>
+            <select id="schemeSelect">
+              <option value="full">Full-Time (6 sems)</option>
+              <option value="part">Part-Time (7 sems)</option>
+              <option value="let">Lateral Entry / Working Professional (4 sems)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="semsTaken">Semesters Taken to Complete</label>
+            <input type="number" id="semsTaken" min="1" max="14" value="6" />
+          </div>
+          <button id="btnCalcCgpa" class="btn-primary">Check Classification</button>
+          <div id="cgpaResult" class="calc-result"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ask a Query Smart Assistant -->
+    <section id="query" class="section-block">
+      <div class="card query-card">
+        <h2 class="section-title">Ask a Query</h2>
+        <p class="muted">Type any question about the 2026 Diploma Rules &amp; Regulations. Instant keyword-matched answers cite exact clauses.</p>
+        <div class="chips" id="suggestionChips">
+          <button class="chip">What is the fee for special condonation?</button>
+          <button class="chip">How many activity points are required?</button>
+          <button class="chip">Explain the 6th semester Internship Pathway</button>
+          <button class="chip">What are the grace marks for NSS / NCC?</button>
+          <button class="chip">When can I apply for institution transfer?</button>
+        </div>
+        <div class="search-box">
+          <input type="text" id="queryInput" placeholder="e.g. What is the minimum attendance to write ESE?" />
+          <button id="btnAsk" class="btn-primary">Ask</button>
+        </div>
+        <div id="queryOutput" class="query-output"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>State Institute of Technical Teachers' Training &amp; Research (SITTTR)</strong><br />
+        HMT Junction, Kalamassery, Ernakulam, Kerala &ndash; 683104
+      </div>
+      <div>
+        Phone: 0484-2542355 &bull; Email: <a href="mailto:sitttr@gmail.com">sitttr@gmail.com</a><br />
+        Web: <a href="https://www.sitttrkerala.ac.in" target="_blank" rel="noopener">www.sitttrkerala.ac.in</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
